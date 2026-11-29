@@ -19,6 +19,10 @@
     {
       "matchPaths": ["test/test-chart/**"],
       "enabled": false
+    },
+    {
+      "matchPaths": ["test/test-chart-dependencies/**"],
+      "enabled": false
     }
   ],
   "commitMessageAction": "Update Dependencies",
