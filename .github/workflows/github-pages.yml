@@ -30,7 +30,7 @@ jobs:
     - name: Setup Python
       uses: actions/setup-python@v7
       with:
-        python-version: '3.x'
+        python-version: '3.15'
 
     - name: install_deps
       run: |
@@ -41,14 +41,20 @@ jobs:
     - name: create_output_dir
       run: mkdir -p _site
 
-    - name: generate_docs
+    - name: generate_docs_advanced
       run: pipenv run -- python stella.py -fh -ah -hcp EXAMPLE/prometheus -o ./_site/index.html
+
+    - name: generate_docs_simple
+      run: |
+        pipenv run -- python stella.py -fh -css EXAMPLE/style.css \
+          -hcp EXAMPLE/prometheus -o ./_site/simple.html
 
     - name: verify_output
       run: |
         echo "Contents of _site:"
         ls -la _site/
         test -s _site/index.html || (echo "ERROR: index.html is missing or empty" && exit 1)
+        test -s _site/simple.html || (echo "ERROR: simple.html is missing or empty" && exit 1)
 
     # Upload artifact for Pages
     - name: Upload artifact
