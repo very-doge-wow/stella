@@ -35,8 +35,8 @@ helm chart, follow these links:
 
 <!-- markdownlint-disable MD013 -->
 * [Advanced HTML (Deployed)](https://very-doge-wow.github.io/stella/)
+* [Simple HTML (Deployed)](https://very-doge-wow.github.io/stella/simple.html)
 * [Markdown (Source)](https://github.com/very-doge-wow/stella/blob/main/EXAMPLE/prometheus.md)
-* [Simple HTML (Source)](https://github.com/very-doge-wow/stella/blob/main/EXAMPLE/prometheus.html)
 <!-- markdownlint-enable MD013 -->
 
 The `EXAMPLE/` directory contains the prometheus chart and its pre-generated

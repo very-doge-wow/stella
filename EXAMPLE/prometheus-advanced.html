@@ -5,255 +5,323 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>prometheus - helm chart documentation</title>
     <style>
-    /* Theme tokens */
+    /* Theme tokens — dark (default) */
     :root {
-      --bg: #0b1220;
-      --surface: #0f172a;
-      --muted: #0b1426;
-      --border: #172036;
-      --text: #e5e7eb;
-      --text-muted: #cbd5e1;
+      --bg:             #0d1117;
+      --surface:        #161b22;
+      --surface-raised: #1c2128;
+      --border:         #30363d;
+      --border-subtle:  #21262d;
 
-      --primary: #22d3ee;
-      --primary-600: #06b6d4;
-      --primary-100: #083344;
+      --text:           #e6edf3;
+      --text-muted:     #8b949e;
+      --text-on-accent: #0d1117;
 
-      --radius: 14px;
-      --radius-sm: 10px;
-      --shadow-sm: 0 2px 10px rgba(2, 8, 23, 0.5);
-      --shadow-md: 0 18px 50px rgba(2, 8, 23, 0.55);
-      --ring: 0 0 0 3px rgba(34, 211, 238, 0.25);
-      --navbar-height: 64px;
+      --accent:         #58a6ff;
+      --accent-hover:   #79b8ff;
+      --accent-subtle:  rgba(88, 166, 255, 0.12);
+      --accent-ring:    rgba(88, 166, 255, 0.3);
+
+      --code-bg:        #1e2a3a;
+      --pre-bg:         #161b22;
+
+      --radius:         8px;
+      --radius-lg:      12px;
+      --navbar-h:       56px;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
     }
 
-    /* Base */
-    html, body {
-      height: 100% !important;
-      margin: 0 !important;
-      color: var(--text) !important;
-      background: radial-gradient(1200px 800px at 10% -10%, var(--muted) 0%, var(--bg) 30%, var(--bg) 100%) !important;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol" !important;
-      line-height: 1.6 !important;
-      -webkit-font-smoothing: antialiased !important;
-      -moz-osx-font-smoothing: grayscale !important;
-      scroll-behavior: smooth !important;
+    /* Light mode overrides */
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg:             #f6f8fa;
+        --surface:        #ffffff;
+        --surface-raised: #f0f2f5;
+        --border:         #d0d7de;
+        --border-subtle:  #e8ecf0;
+
+        --text:           #1f2328;
+        --text-muted:     #656d76;
+        --text-on-accent: #ffffff;
+
+        --accent:         #0969da;
+        --accent-hover:   #0550ae;
+        --accent-subtle:  rgba(9, 105, 218, 0.08);
+        --accent-ring:    rgba(9, 105, 218, 0.25);
+
+        --code-bg:        #eef1f4;
+        --pre-bg:         #f6f8fa;
+
+        --shadow-sm: 0 1px 3px rgba(31, 35, 40, 0.1);
+        --shadow-md: 0 4px 16px rgba(31, 35, 40, 0.12);
+      }
     }
 
-    /* Navbar */
+    /* Reset & base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
+                   Helvetica, Arial, sans-serif, "Apple Color Emoji";
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── Navbar ─────────────────────────────────────────────────── */
     #navbar-outer {
-      position: fixed !important;
-      inset: 0 0 auto 0 !important;
-      height: var(--navbar-height) !important;
-      display: flex !important;
-      align-items: center !important;
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(6, 182, 212, 0.12)) !important;
-      backdrop-filter: saturate(180%) blur(10px) !important;
-      border-bottom: 1px solid var(--border) !important;
-      box-shadow: var(--shadow-sm) !important;
-      z-index: 1000 !important;
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: var(--navbar-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      z-index: 100;
+      display: flex;
+      align-items: center;
     }
 
     #navbar {
-      width: 100% !important;
-      max-width: 1200px !important;
-      padding: 0 20px !important;
-      margin: 0 auto !important;
-      display: flex !important;
-      align-items: center !important;
-      gap: 10px !important;
-      overflow-x: auto !important;
-      white-space: nowrap !important;
-      scrollbar-width: thin !important;
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    #navbar::-webkit-scrollbar { display: none; }
 
     #navbar a {
-      display: inline-flex !important;
-      align-items: center !important;
-      padding: 10px 14px !important;
-      color: var(--text) !important;
-      text-decoration: none !important;
-      border: 1px solid var(--border) !important;
-      background: var(--surface) !important;
-      border-radius: 999px !important;
-      font-weight: 600 !important;
-      letter-spacing: 0.01em !important;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease !important;
-    }
-
-    #navbar a:first-child {
-      background: linear-gradient(135deg, var(--primary-100), var(--surface)) !important;
-      border-color: rgba(34, 211, 238, 0.35) !important;
-      color: var(--primary-600) !important;
-      box-shadow: 0 6px 16px rgba(34, 211, 238, 0.15) !important;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
     }
 
     #navbar a:hover {
-      transform: translateY(-1px) !important;
-      border-color: rgba(34, 211, 238, 0.5) !important;
-      color: var(--primary-600) !important;
-      box-shadow: 0 10px 22px rgba(34, 211, 238, 0.18) !important;
+      background: var(--accent-subtle);
+      color: var(--accent);
     }
 
-    /* Layout wrappers */
+    #navbar a:first-child {
+      background: var(--accent);
+      color: var(--text-on-accent);
+      font-weight: 600;
+    }
+
+    #navbar a:first-child:hover {
+      background: var(--accent-hover);
+      color: var(--text-on-accent);
+    }
+
+    /* ── Layout ──────────────────────────────────────────────────── */
     .content {
-      margin: calc(var(--navbar-height) + 24px) auto 40px !important;
-      padding: 0 16px !important;
+      max-width: 1100px;
+      margin: calc(var(--navbar-h) + 28px) auto 60px;
+      padding: 0 20px;
     }
 
     .container {
-      max-width: 1200px !important;
-      margin: 0 auto !important;
-      padding: 28px 24px !important;
-      background: var(--surface) !important;
-      border: 1px solid var(--border) !important;
-      border-radius: var(--radius) !important;
-      box-shadow: var(--shadow-md) !important;
-      overflow: auto !important; /* allow horizontal scroll for wide tables */
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 36px;
+      box-shadow: var(--shadow-md);
     }
 
-    /* Typography */
+    @media (max-width: 700px) {
+      .container { padding: 20px 16px; }
+    }
+
+    /* ── Typography ──────────────────────────────────────────────── */
     h1, h2, h3, h4, h5, h6 {
-      scroll-margin-top: calc(var(--navbar-height) + 16px) !important;
-      color: var(--text) !important;
-      margin: 0 0 12px !important;
-      letter-spacing: 0.02em !important;
+      margin: 0 0 12px;
+      color: var(--text);
+      line-height: 1.3;
+      scroll-margin-top: calc(var(--navbar-h) + 20px);
     }
 
-    h1 { font-size: 28px !important; font-weight: 800 !important; }
-    h2 { font-size: 22px !important; font-weight: 700 !important; margin-top: 28px !important; }
-    h3 { font-size: 18px !important; font-weight: 700 !important; margin-top: 24px !important; }
+    h1 { font-size: 26px; font-weight: 700; margin-bottom: 20px; }
+    h2 { font-size: 20px; font-weight: 600; margin-top: 36px; padding-bottom: 8px;
+         border-bottom: 1px solid var(--border); }
+    h3 { font-size: 16px; font-weight: 600; margin-top: 24px; color: var(--text-muted); }
 
-    p { margin: 10px 0 16px !important; color: var(--text) !important; }
-    em { color: var(--text-muted) !important; }
+    p { margin: 0 0 14px; }
 
-    /* Links */
     a {
-      color: var(--primary-600) !important;
-      text-decoration: none !important;
-      transition: color 0.15s ease, opacity 0.15s ease !important;
+      color: var(--accent);
+      text-decoration: none;
     }
-    a:hover { color: var(--primary) !important; opacity: 0.95 !important; }
+    a:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
 
-    /* Images (badges etc.) */
-    img { max-width: 100% !important; height: auto !important; vertical-align: middle !important; border-radius: 8px !important; }
+    em { color: var(--text-muted); font-style: italic; }
+    strong { font-weight: 600; color: var(--text); }
 
-    /* Search input (inserted by JS) */
+    img {
+      max-width: 100%;
+      height: auto;
+      vertical-align: middle;
+      border-radius: 6px;
+    }
+
+    /* ── Search input ────────────────────────────────────────────── */
     #search {
-      position: sticky !important;
-      top: calc(var(--navbar-height) + 10px) !important;
-      z-index: 5 !important;
-      display: block !important;
-      width: 40% !important;
-      margin: 14px 0 18px !important;
-      padding: 12px 16px !important;
-      font-size: 14px !important;
-      color: var(--text) !important;
-      background: var(--surface) !important;
-      border: 1px solid var(--border) !important;
-      border-radius: 999px !important;
-      box-shadow: var(--shadow-sm) !important;
+      display: block;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 0 20px;
+      padding: 9px 14px;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    #search::placeholder { color: var(--text-muted) !important; opacity: 0.7 !important; }
-    #search:focus { outline: none !important; border-color: var(--primary) !important; box-shadow: var(--ring), var(--shadow-sm) !important; }
+    #search::placeholder { color: var(--text-muted); }
+    #search:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
 
-    /* Tables (non-sticky header to avoid broken rendering) */
+    /* ── Tables ──────────────────────────────────────────────────── */
     table {
-      width: 100% !important;
-      border-collapse: separate !important; /* crisp radius */
-      border-spacing: 0 !important;
-      background: var(--surface) !important;
-      border: 1px solid var(--border) !important;
-      border-radius: var(--radius) !important;
-      box-shadow: var(--shadow-sm) !important;
-      margin: 16px 0 !important;
-      display: table !important; /* ensure native table layout */
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 0 0 24px;
+      font-size: 14px;
+      box-shadow: var(--shadow-sm);
+      display: block;
+      overflow-x: auto;
     }
 
-    thead tr th {
-      position: relative !important; /* remove sticky */
-      top: auto !important;
-      z-index: 1 !important;
-      background: var(--surface) !important;              /* solid background fixes header artifacts */
-      background-image: linear-gradient(180deg, rgba(34, 211, 238, 0.10), rgba(34, 211, 238, 0.06)) !important;
-      color: var(--text) !important;
-      border-bottom: 1px solid var(--border) !important;
-      padding: 12px 14px !important;
-      text-align: left !important;
-      font-weight: 700 !important;
-      font-size: 13px !important;
-      letter-spacing: 0.02em !important;
+    thead th {
+      background: var(--surface-raised);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
     }
 
-    tbody tr { transition: background-color 0.15s ease !important; }
-    tbody tr:nth-child(odd) { background-color: transparent !important; }
-    tbody tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.02) !important; }
-    tbody tr:hover { background-color: rgba(34, 211, 238, 0.08) !important; }
+    tbody tr {
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background 0.1s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--accent-subtle); }
 
-    td, th {
-      border: 1px solid var(--border) !important;
-      padding: 12px 14px !important;
-      vertical-align: top !important;
-      font-size: 14px !important;
-      color: var(--text) !important;
+    td {
+      padding: 10px 14px;
+      vertical-align: top;
+      color: var(--text);
     }
 
-    /* Rounded corners */
-    table thead tr th:first-child { border-top-left-radius: var(--radius) !important; }
-    table thead tr th:last-child { border-top-right-radius: var(--radius) !important; }
-    table tbody tr:last-child td:first-child { border-bottom-left-radius: var(--radius) !important; }
-    table tbody tr:last-child td:last-child { border-bottom-right-radius: var(--radius) !important; }
+    /* ── Code ────────────────────────────────────────────────────── */
+    code {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+                   "Liberation Mono", monospace;
+      font-size: 13px;
+      background: var(--code-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 2px 6px;
+      color: var(--text);
+    }
 
-    /* Code blocks */
     pre {
-      margin: 8px 0 !important;
-      padding: 12px 14px !important;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.05)), var(--surface) !important;
-      border: 1px solid var(--border) !important;
-      border-radius: var(--radius-sm) !important;
-      color: var(--text) !important;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
-      font-size: 13px !important;
-      line-height: 1.55 !important;
-      overflow-x: auto !important;
-      white-space: pre !important;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+                   "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 4px 0;
+      padding: 10px 14px;
+      background: var(--pre-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      white-space: pre;
+      color: var(--text);
     }
 
-    code, kbd {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
-      background: rgba(255, 255, 255, 0.05) !important;
-      border: 1px solid var(--border) !important;
-      padding: 0.1em 0.35em !important;
-      border-radius: 6px !important;
-    }
-
-    /* Details/summary */
+    /* ── Details / Summary ───────────────────────────────────────── */
     details {
-      border: 1px solid var(--border) !important;
-      border-radius: var(--radius-sm) !important;
-      background: var(--surface) !important;
-      box-shadow: var(--shadow-sm) !important;
-      margin: 10px 0 !important;
-    }
-    summary {
-      cursor: pointer !important;
-      padding: 10px 12px !important;
-      font-weight: 600 !important;
-      color: var(--primary-600) !important;
-      outline: none !important;
-      list-style: none !important;
-    }
-    summary::-webkit-details-marker { display: none !important; }
-    details[open] summary {
-      border-bottom: 1px solid var(--border) !important;
-      background: linear-gradient(0deg, rgba(34, 211, 238, 0.06), rgba(34, 211, 238, 0.06)) var(--surface) !important;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-raised);
+      margin: 4px 0;
+      overflow: hidden;
     }
 
-    /* Scrollbars */
-    * { scrollbar-width: thin !important; scrollbar-color: var(--border) transparent !important; }
-    *::-webkit-scrollbar { height: 10px !important; width: 10px !important; }
-    *::-webkit-scrollbar-track { background: transparent !important; }
-    *::-webkit-scrollbar-thumb { background-color: var(--border) !important; border-radius: 999px !important; border: 2px solid transparent !important; }
-    *::-webkit-scrollbar-thumb:hover { background-color: var(--primary) !important; }
+    summary {
+      cursor: pointer;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      list-style: none;
+      user-select: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: '▶ ';
+      font-size: 10px;
+      vertical-align: middle;
+      transition: transform 0.15s;
+      display: inline-block;
+    }
+    details[open] summary::before { transform: rotate(90deg); }
+
+    details > *:not(summary) {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Scrollbars ──────────────────────────────────────────────── */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
     </style>
 </head>
 <body>
@@ -708,7 +776,7 @@
 <tr>
 <td>serverFiles</td>
 <td></td>
-<td><details><summary>Expand</summary><pre>serverFiles:<br>  alerting_rules.yml: {}<br>  alerts: {}<br>  prometheus.yml:<br>    rule_files:<br>    - /etc/config/recording_rules.yml<br>    - /etc/config/alerting_rules.yml<br>    - /etc/config/rules<br>    - /etc/config/alerts<br>    scrape_configs:<br>    - job_name: prometheus<br>      static_configs:<br>      - targets:<br>        - localhost:9090<br>    - bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token<br>      job_name: kubernetes-apiservers<br>      kubernetes_sd_configs:<br>      - role: endpoints<br>      relabel_configs:<br>      - action: keep<br>        regex: default;kubernetes;https<br>        source_labels:<br>        - <strong>meta_kubernetes_namespace<br>        - __meta_kubernetes_service_name<br>        - __meta_kubernetes_endpoint_port_name<br>      scheme: https<br>      tls_config:<br>        ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt<br>        insecure_skip_verify: true<br>    - bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token<br>      job_name: kubernetes-nodes<br>      kubernetes_sd_configs:<br>      - role: node<br>      relabel_configs:<br>      - action: labelmap<br>        regex: __meta_kubernetes_node_label_(.+)<br>      - replacement: kubernetes.default.svc:443<br>        target_label: __address</strong><br>      - regex: (.+)<br>        replacement: /api/v1/nodes/$1/proxy/metrics<br>        source_labels:<br>        - <strong>meta_kubernetes_node_name<br>        target_label: __metrics_path</strong><br>      scheme: https<br>      tls_config:<br>        ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt<br>        insecure_skip_verify: true<br>    - bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token<br>      job_name: kubernetes-nodes-cadvisor<br>      kubernetes_sd_configs:<br>      - role: node<br>      relabel_configs:<br>      - action: labelmap<br>        regex: <strong>meta_kubernetes_node_label_(.+)<br>      - replacement: kubernetes.default.svc:443<br>        target_label: __address</strong><br>      - regex: (.+)<br>        replacement: /api/v1/nodes/$1/proxy/metrics/cadvisor<br>        source_labels:<br>        - <strong>meta_kubernetes_node_name<br>        target_label: __metrics_path</strong><br>      scheme: https<br>      tls_config:<br>        ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt<br>        insecure_skip_verify: true<br>    - honor_labels: true<br>      job_name: kubernetes-service-endpoints<br>      kubernetes_sd_configs:<br>      - role: endpoints<br>      relabel_configs:<br>      - action: keep<br>        regex: true<br>        source_labels:<br>        - <strong>meta_kubernetes_service_annotation_prometheus_io_scrape<br>      - action: drop<br>        regex: true<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_scrape_slow<br>      - action: replace<br>        regex: (https?)<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_scheme<br>        target_label: __scheme</strong><br>      - action: replace<br>        regex: (.+)<br>        source_labels:<br>        - <strong>meta_kubernetes_service_annotation_prometheus_io_path<br>        target_label: __metrics_path</strong><br>      - action: replace<br>        regex: (.+?)(?::\d+)?;(\d+)<br>        replacement: $1:$2<br>        source_labels:<br>        - <strong>address</strong><br>        - <strong>meta_kubernetes_service_annotation_prometheus_io_port<br>        target_label: __address</strong><br>      - action: labelmap<br>        regex: <strong>meta_kubernetes_service_annotation_prometheus_io_param_(.+)<br>        replacement: __param_$1<br>      - action: labelmap<br>        regex: __meta_kubernetes_service_label_(.+)<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_namespace<br>        target_label: namespace<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_service_name<br>        target_label: service<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_pod_node_name<br>        target_label: node<br>    - honor_labels: true<br>      job_name: kubernetes-service-endpoints-slow<br>      kubernetes_sd_configs:<br>      - role: endpoints<br>      relabel_configs:<br>      - action: keep<br>        regex: true<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_scrape_slow<br>      - action: replace<br>        regex: (https?)<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_scheme<br>        target_label: __scheme</strong><br>      - action: replace<br>        regex: (.+)<br>        source_labels:<br>        - <strong>meta_kubernetes_service_annotation_prometheus_io_path<br>        target_label: __metrics_path</strong><br>      - action: replace<br>        regex: (.+?)(?::\d+)?;(\d+)<br>        replacement: $1:$2<br>        source_labels:<br>        - <strong>address</strong><br>        - <strong>meta_kubernetes_service_annotation_prometheus_io_port<br>        target_label: __address</strong><br>      - action: labelmap<br>        regex: <strong>meta_kubernetes_service_annotation_prometheus_io_param_(.+)<br>        replacement: __param_$1<br>      - action: labelmap<br>        regex: __meta_kubernetes_service_label_(.+)<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_namespace<br>        target_label: namespace<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_service_name<br>        target_label: service<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_pod_node_name<br>        target_label: node<br>      scrape_interval: 5m<br>      scrape_timeout: 30s<br>    - honor_labels: true<br>      job_name: prometheus-pushgateway<br>      kubernetes_sd_configs:<br>      - role: service<br>      relabel_configs:<br>      - action: keep<br>        regex: pushgateway<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_probe<br>    - honor_labels: true<br>      job_name: kubernetes-services<br>      kubernetes_sd_configs:<br>      - role: service<br>      metrics_path: /probe<br>      params:<br>        module:<br>        - http_2xx<br>      relabel_configs:<br>      - action: keep<br>        regex: true<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_probe<br>      - source_labels:<br>        - __address</strong><br>        target_label: <strong>param_target<br>      - replacement: blackbox<br>        target_label: __address</strong><br>      - source_labels:<br>        - <strong>param_target<br>        target_label: instance<br>      - action: labelmap<br>        regex: __meta_kubernetes_service_label_(.+)<br>      - source_labels:<br>        - __meta_kubernetes_namespace<br>        target_label: namespace<br>      - source_labels:<br>        - __meta_kubernetes_service_name<br>        target_label: service<br>    - honor_labels: true<br>      job_name: kubernetes-pods<br>      kubernetes_sd_configs:<br>      - role: pod<br>      relabel_configs:<br>      - action: keep<br>        regex: true<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_scrape<br>      - action: drop<br>        regex: true<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_scrape_slow<br>      - action: replace<br>        regex: (https?)<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_scheme<br>        target_label: __scheme</strong><br>      - action: replace<br>        regex: (.+)<br>        source_labels:<br>        - <strong>meta_kubernetes_pod_annotation_prometheus_io_path<br>        target_label: __metrics_path</strong><br>      - action: replace<br>        regex: (\d+);(([A-Fa-f0-9]{1,4}::?){1,7}[A-Fa-f0-9]{1,4})<br>        replacement: '[$2]:$1'<br>        source_labels:<br>        - <strong>meta_kubernetes_pod_annotation_prometheus_io_port<br>        - __meta_kubernetes_pod_ip<br>        target_label: __address</strong><br>      - action: replace<br>        regex: (\d+);((([0-9]+?)(.|$)){4})<br>        replacement: $2:$1<br>        source_labels:<br>        - <strong>meta_kubernetes_pod_annotation_prometheus_io_port<br>        - __meta_kubernetes_pod_ip<br>        target_label: __address</strong><br>      - action: labelmap<br>        regex: <strong>meta_kubernetes_pod_annotation_prometheus_io_param_(.+)<br>        replacement: __param_$1<br>      - action: labelmap<br>        regex: __meta_kubernetes_pod_label_(.+)<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_namespace<br>        target_label: namespace<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_pod_name<br>        target_label: pod<br>      - action: drop<br>        regex: Pending|Succeeded|Failed|Completed<br>        source_labels:<br>        - __meta_kubernetes_pod_phase<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_pod_node_name<br>        target_label: node<br>    - honor_labels: true<br>      job_name: kubernetes-pods-slow<br>      kubernetes_sd_configs:<br>      - role: pod<br>      relabel_configs:<br>      - action: keep<br>        regex: true<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_scrape_slow<br>      - action: replace<br>        regex: (https?)<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_scheme<br>        target_label: __scheme</strong><br>      - action: replace<br>        regex: (.+)<br>        source_labels:<br>        - <strong>meta_kubernetes_pod_annotation_prometheus_io_path<br>        target_label: __metrics_path</strong><br>      - action: replace<br>        regex: (\d+);(([A-Fa-f0-9]{1,4}::?){1,7}[A-Fa-f0-9]{1,4})<br>        replacement: '[$2]:$1'<br>        source_labels:<br>        - <strong>meta_kubernetes_pod_annotation_prometheus_io_port<br>        - __meta_kubernetes_pod_ip<br>        target_label: __address</strong><br>      - action: replace<br>        regex: (\d+);((([0-9]+?)(.|$)){4})<br>        replacement: $2:$1<br>        source_labels:<br>        - <strong>meta_kubernetes_pod_annotation_prometheus_io_port<br>        - __meta_kubernetes_pod_ip<br>        target_label: __address</strong><br>      - action: labelmap<br>        regex: __meta_kubernetes_pod_annotation_prometheus_io_param_(.+)<br>        replacement: __param_$1<br>      - action: labelmap<br>        regex: __meta_kubernetes_pod_label_(.+)<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_namespace<br>        target_label: namespace<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_pod_name<br>        target_label: pod<br>      - action: drop<br>        regex: Pending|Succeeded|Failed|Completed<br>        source_labels:<br>        - __meta_kubernetes_pod_phase<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_pod_node_name<br>        target_label: node<br>      scrape_interval: 5m<br>      scrape_timeout: 30s<br>  recording_rules.yml: {}<br>  rules: {}<br></pre></details></td>
+<td><details><summary>Expand</summary><pre>serverFiles:<br>  alerting_rules.yml: {}<br>  alerts: {}<br>  prometheus.yml:<br>    rule_files:<br>    - /etc/config/recording_rules.yml<br>    - /etc/config/alerting_rules.yml<br>    - /etc/config/rules<br>    - /etc/config/alerts<br>    scrape_configs:<br>    - job_name: prometheus<br>      static_configs:<br>      - targets:<br>        - localhost:9090<br>    - bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token<br>      job_name: kubernetes-apiservers<br>      kubernetes_sd_configs:<br>      - role: endpoints<br>      relabel_configs:<br>      - action: keep<br>        regex: default;kubernetes;https<br>        source_labels:<br>        - __meta_kubernetes_namespace<br>        - __meta_kubernetes_service_name<br>        - __meta_kubernetes_endpoint_port_name<br>      scheme: https<br>      tls_config:<br>        ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt<br>        insecure_skip_verify: true<br>    - bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token<br>      job_name: kubernetes-nodes<br>      kubernetes_sd_configs:<br>      - role: node<br>      relabel_configs:<br>      - action: labelmap<br>        regex: _<em>meta_kubernetes_node_label</em>(.+)<br>      - replacement: kubernetes.default.svc:443<br>        target_label: <strong>address</strong><br>      - regex: (.+)<br>        replacement: /api/v1/nodes/$1/proxy/metrics<br>        source_labels:<br>        - __meta_kubernetes_node_name<br>        target_label: <strong>metrics_path</strong><br>      scheme: https<br>      tls_config:<br>        ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt<br>        insecure_skip_verify: true<br>    - bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token<br>      job_name: kubernetes-nodes-cadvisor<br>      kubernetes_sd_configs:<br>      - role: node<br>      relabel_configs:<br>      - action: labelmap<br>        regex: _<em>meta_kubernetes_node_label</em>(.+)<br>      - replacement: kubernetes.default.svc:443<br>        target_label: <strong>address</strong><br>      - regex: (.+)<br>        replacement: /api/v1/nodes/$1/proxy/metrics/cadvisor<br>        source_labels:<br>        - __meta_kubernetes_node_name<br>        target_label: <strong>metrics_path</strong><br>      scheme: https<br>      tls_config:<br>        ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt<br>        insecure_skip_verify: true<br>    - honor_labels: true<br>      job_name: kubernetes-service-endpoints<br>      kubernetes_sd_configs:<br>      - role: endpoints<br>      relabel_configs:<br>      - action: keep<br>        regex: true<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_scrape<br>      - action: drop<br>        regex: true<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_scrape_slow<br>      - action: replace<br>        regex: (https?)<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_scheme<br>        target_label: <strong>scheme</strong><br>      - action: replace<br>        regex: (.+)<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_path<br>        target_label: <strong>metrics_path</strong><br>      - action: replace<br>        regex: (.+?)(?::\d+)?;(\d+)<br>        replacement: $1:$2<br>        source_labels:<br>        - <strong>address</strong><br>        - __meta_kubernetes_service_annotation_prometheus_io_port<br>        target_label: <strong>address</strong><br>      - action: labelmap<br>        regex: _<em>meta_kubernetes_service_annotation_prometheus_io_param</em>(.+)<br>        replacement: _<em>param</em>$1<br>      - action: labelmap<br>        regex: _<em>meta_kubernetes_service_label</em>(.+)<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_namespace<br>        target_label: namespace<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_service_name<br>        target_label: service<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_pod_node_name<br>        target_label: node<br>    - honor_labels: true<br>      job_name: kubernetes-service-endpoints-slow<br>      kubernetes_sd_configs:<br>      - role: endpoints<br>      relabel_configs:<br>      - action: keep<br>        regex: true<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_scrape_slow<br>      - action: replace<br>        regex: (https?)<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_scheme<br>        target_label: <strong>scheme</strong><br>      - action: replace<br>        regex: (.+)<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_path<br>        target_label: <strong>metrics_path</strong><br>      - action: replace<br>        regex: (.+?)(?::\d+)?;(\d+)<br>        replacement: $1:$2<br>        source_labels:<br>        - <strong>address</strong><br>        - __meta_kubernetes_service_annotation_prometheus_io_port<br>        target_label: <strong>address</strong><br>      - action: labelmap<br>        regex: _<em>meta_kubernetes_service_annotation_prometheus_io_param</em>(.+)<br>        replacement: _<em>param</em>$1<br>      - action: labelmap<br>        regex: _<em>meta_kubernetes_service_label</em>(.+)<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_namespace<br>        target_label: namespace<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_service_name<br>        target_label: service<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_pod_node_name<br>        target_label: node<br>      scrape_interval: 5m<br>      scrape_timeout: 30s<br>    - honor_labels: true<br>      job_name: prometheus-pushgateway<br>      kubernetes_sd_configs:<br>      - role: service<br>      relabel_configs:<br>      - action: keep<br>        regex: pushgateway<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_probe<br>    - honor_labels: true<br>      job_name: kubernetes-services<br>      kubernetes_sd_configs:<br>      - role: service<br>      metrics_path: /probe<br>      params:<br>        module:<br>        - http_2xx<br>      relabel_configs:<br>      - action: keep<br>        regex: true<br>        source_labels:<br>        - __meta_kubernetes_service_annotation_prometheus_io_probe<br>      - source_labels:<br>        - <strong>address</strong><br>        target_label: __param_target<br>      - replacement: blackbox<br>        target_label: <strong>address</strong><br>      - source_labels:<br>        - __param_target<br>        target_label: instance<br>      - action: labelmap<br>        regex: _<em>meta_kubernetes_service_label</em>(.+)<br>      - source_labels:<br>        - __meta_kubernetes_namespace<br>        target_label: namespace<br>      - source_labels:<br>        - __meta_kubernetes_service_name<br>        target_label: service<br>    - honor_labels: true<br>      job_name: kubernetes-pods<br>      kubernetes_sd_configs:<br>      - role: pod<br>      relabel_configs:<br>      - action: keep<br>        regex: true<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_scrape<br>      - action: drop<br>        regex: true<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_scrape_slow<br>      - action: replace<br>        regex: (https?)<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_scheme<br>        target_label: <strong>scheme</strong><br>      - action: replace<br>        regex: (.+)<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_path<br>        target_label: <strong>metrics_path</strong><br>      - action: replace<br>        regex: (\d+);(([A-Fa-f0-9]{1,4}::?){1,7}[A-Fa-f0-9]{1,4})<br>        replacement: '[$2]:$1'<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_port<br>        - __meta_kubernetes_pod_ip<br>        target_label: <strong>address</strong><br>      - action: replace<br>        regex: (\d+);((([0-9]+?)(.|$)){4})<br>        replacement: $2:$1<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_port<br>        - __meta_kubernetes_pod_ip<br>        target_label: <strong>address</strong><br>      - action: labelmap<br>        regex: _<em>meta_kubernetes_pod_annotation_prometheus_io_param</em>(.+)<br>        replacement: _<em>param</em>$1<br>      - action: labelmap<br>        regex: _<em>meta_kubernetes_pod_label</em>(.+)<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_namespace<br>        target_label: namespace<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_pod_name<br>        target_label: pod<br>      - action: drop<br>        regex: Pending|Succeeded|Failed|Completed<br>        source_labels:<br>        - __meta_kubernetes_pod_phase<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_pod_node_name<br>        target_label: node<br>    - honor_labels: true<br>      job_name: kubernetes-pods-slow<br>      kubernetes_sd_configs:<br>      - role: pod<br>      relabel_configs:<br>      - action: keep<br>        regex: true<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_scrape_slow<br>      - action: replace<br>        regex: (https?)<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_scheme<br>        target_label: <strong>scheme</strong><br>      - action: replace<br>        regex: (.+)<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_path<br>        target_label: <strong>metrics_path</strong><br>      - action: replace<br>        regex: (\d+);(([A-Fa-f0-9]{1,4}::?){1,7}[A-Fa-f0-9]{1,4})<br>        replacement: '[$2]:$1'<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_port<br>        - __meta_kubernetes_pod_ip<br>        target_label: <strong>address</strong><br>      - action: replace<br>        regex: (\d+);((([0-9]+?)(.|$)){4})<br>        replacement: $2:$1<br>        source_labels:<br>        - __meta_kubernetes_pod_annotation_prometheus_io_port<br>        - __meta_kubernetes_pod_ip<br>        target_label: <strong>address</strong><br>      - action: labelmap<br>        regex: _<em>meta_kubernetes_pod_annotation_prometheus_io_param</em>(.+)<br>        replacement: _<em>param</em>$1<br>      - action: labelmap<br>        regex: _<em>meta_kubernetes_pod_label</em>(.+)<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_namespace<br>        target_label: namespace<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_pod_name<br>        target_label: pod<br>      - action: drop<br>        regex: Pending|Succeeded|Failed|Completed<br>        source_labels:<br>        - __meta_kubernetes_pod_phase<br>      - action: replace<br>        source_labels:<br>        - __meta_kubernetes_pod_node_name<br>        target_label: node<br>      scrape_interval: 5m<br>      scrape_timeout: 30s<br>  recording_rules.yml: {}<br>  rules: {}<br></pre></details></td>
 <td></td>
 </tr>
 <tr>
