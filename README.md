@@ -10,12 +10,17 @@
 [![license](https://img.shields.io/github/license/very-doge-wow/stella)](https://github.com/very-doge-wow/stella?tab=MIT-1-ov-file#readme)
 [![docker pulls](https://img.shields.io/docker/pulls/suchdogewow/stella.svg)](https://hub.docker.com/r/suchdogewow/stella)
 
-`stella` is a free tool to help automatically generate
-[helm](https://helm.sh/) chart documentation.
-It supports simple templating, so custom templates for output can be used as
-well. Will read all metadata from `Chart.yaml` (including maintainers, sources,
-annotations, keywords, icon, etc.), `values.yaml` and the present
-templates, then generate a Markdown or HTML documentation from that data.
+`stella` is a free tool to automatically generate [helm](https://helm.sh/) chart documentation.
+It reads metadata from `Chart.yaml` (name, version, maintainers, sources, annotations, keywords, icon, etc.),
+`values.yaml`, and the chart's templates, then produces Markdown or HTML output.
+Custom output templates are supported.
+
+## How it works
+
+1. `stella` reads `Chart.yaml`, `values.yaml`, and all `.yaml` files under `templates/`.
+2. Values documented with `# -- stella` docstrings are extracted along with their defaults and optional examples.
+3. Everything is merged into a data structure and rendered using the built-in default template or a custom one you provide.
+4. Output can be plain Markdown, simple HTML, or a full static site with a dynamic navbar and search (`--advanced-html`).
 
 ## Example
 
@@ -29,6 +34,9 @@ helm chart, follow these links:
 * [Simple HTML (Source)](https://github.com/very-doge-wow/stella/blob/main/EXAMPLE/prometheus.html)
 <!-- markdownlint-enable MD013 -->
 
+The `EXAMPLE/` directory contains the prometheus chart and its pre-generated output files.
+Run `make examples` to regenerate them locally.
+
 ## Usage
 
 ### 🐳 Docker Image
@@ -37,19 +45,25 @@ helm chart, follow these links:
 |    | Note                                                                                                                                                                                                           |
 |----|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 🐳 | `stella` has switched from [Docker Hub](https://hub.docker.com/r/suchdogewow/stella) to [ghcr.io](https://github.com/very-doge-wow/stella/pkgs/container/stella). Please update all references to the new URI. |
+<!-- markdownlint-enable MD013 -->
 
 Using the [Docker image](https://github.com/very-doge-wow/stella/pkgs/container/stella):
 
 <!-- markdownlint-disable MD013 -->
 ```shell
 docker pull ghcr.io/very-doge-wow/stella:latest
-docker run -v ${full_path_to_host_chart_dir}:/tmp/chart ghcr.io/very-doge-wow/stella:latest -hcp /tmp/chart -o /tmp/chart/output.md [OPTIONS]
+docker run -v "$(pwd)/my-chart":/tmp/chart ghcr.io/very-doge-wow/stella:latest \
+  -hcp /tmp/chart -o /tmp/chart/output.md [OPTIONS]
 ```
 <!-- markdownlint-enable MD013 -->
 
+Replace `$(pwd)/my-chart` with the absolute path to your local chart directory.
+
 ### 🛠 Installation
 
-To run it natively on your machine using pipenv:
+**Requirements:** Python 3 and either `pipenv` or `pip`.
+
+Using pipenv:
 
 ```shell
 git clone https://github.com/very-doge-wow/stella.git
@@ -58,7 +72,7 @@ pipenv install
 pipenv run python stella.py --help
 ```
 
-Alternatively install dependencies using pip:
+Using pip:
 
 ```shell
 git clone https://github.com/very-doge-wow/stella.git
@@ -71,7 +85,7 @@ python stella.py --help
 
 <!-- markdownlint-disable MD013 -->
 ```text
-usage: stella.py [-h] [-hcp HELM_CHART_PATH] [-o OUTPUT] [-t TEMPLATE] [-fh] [-ah] [-css CSS] [-v]
+usage: stella.py [-h] [-hcp HELM_CHART_PATH] [-o OUTPUT] [-t TEMPLATE] [-fh] [-ah] [-css CSS] [-js JS] [-v]
 
 Will create documentation for helm charts using metadata.
 
@@ -91,20 +105,14 @@ options:
 ```
 <!-- markdownlint-enable MD013 -->
 
-The option `--advanced-html` can't be used with custom CSS, as it offers some
-additional functionality which would break when using custom CSS. It will
-create a static html site with dynamic navbar and a search for the chart's
-values.
+### HTML output modes
 
-If you want the dynamic features (navbar/search) of `--advanced-html` *and*
-full control over styling, combine `-css` with `-js`. When both are given
-(together with `-fh`, without `-ah`), stella renders the simple HTML output
-but adds the `#navbar-outer` / `#navbar` navbar mount and the
-`.content` / `.container` wrappers, injects your CSS into the `<style>` block,
-and injects your JS into a `<script>` block. Your JS can then build the navbar,
-a search box, a light/dark toggle, etc. — exactly like the advanced template
-does, but with your own markup and styles. Passing `-css` alone keeps the
-previous plain behaviour (no navbar, no script).
+| Flags | Output |
+|---|---|
+| `-fh` | Minimal HTML, no styling. |
+| `-fh -css <file>` | HTML with your CSS injected, no navbar or script. |
+| `-fh -css <file> -js <file>` | HTML with navbar/content mount points, your CSS and JS injected. Use this to build a dynamic navbar or search while keeping full control over styling. |
+| `-fh -ah` | Full static site with built-in CSS, dynamic navbar, and value search. Cannot be combined with custom CSS. |
 
 ## ⎈ Adding `stella` Docstrings to your Chart
 
@@ -176,14 +184,13 @@ annotations:
   "stella/repo-alias": "some-alias-for-your-repo"
 ```
 
-This information - if provided - will be used to generate default commands
-which your users can invoke to add the remote repository and install
-the chart.
+This information — if provided — is used to generate default `helm repo add` and
+`helm upgrade --install` commands in the documentation output.
 
 ## 📄 Custom Templating
 
 To specify a custom template, create a text/markdown file, then pass it to
-stella using the config parameter.
+stella using the `-t` parameter.
 You can use the following fields inside your template:
 
 <!-- markdownlint-disable MD013 -->
@@ -193,22 +200,22 @@ You can use the following fields inside your template:
 | `{{ stella.version }}` | Chart version |
 | `{{ stella.appVersion }}` | Application version |
 | `{{ stella.apiVersion }}` | Chart API version |
-| `{{ stella.type }}` | Chart type (application or library) |
+| `{{ stella.type }}` | Chart type (`application` or `library`) |
 | `{{ stella.description }}` | Chart description |
 | `{{ stella.kubeVersion }}` | Required Kubernetes version |
 | `{{ stella.home }}` | Project home page URL (rendered as link) |
 | `{{ stella.sources }}` | Source code URLs (rendered as list with links) |
-| `{{ stella.maintainers }}` | Chart maintainers |
-| `{{ stella.icon }}` | Chart icon (rendered as image with max width) |
+| `{{ stella.maintainers }}` | Chart maintainers (name, email, URL) |
+| `{{ stella.icon }}` | Chart icon (rendered as `<img>` tag) |
 | `{{ stella.deprecated }}` | Whether the chart is deprecated |
-| `{{ stella.keywords }}` | Chart keywords |
-| `{{ stella.annotations }}` | Chart annotations (stella/ annotations excluded) |
+| `{{ stella.keywords }}` | Chart keywords (comma-separated) |
+| `{{ stella.annotations }}` | Chart annotations, excluding `stella/` annotations |
 | `{{ stella.dependencies }}` | Chart dependencies table |
-| `{{ stella.templates }}` | Templates table |
-| `{{ stella.objects }}` | Kubernetes objects table |
-| `{{ stella.values }}` | Values table |
-| `{{ stella.commands }}` | Helm commands (if stella annotations are set) |
-| `{{ stella.chartInfo }}` | Composite info table (combines home, sources, maintainers, kubeVersion, keywords, annotations) |
+| `{{ stella.templates }}` | Table listing all template files |
+| `{{ stella.objects }}` | Table of Kubernetes object kinds per template file |
+| `{{ stella.values }}` | Values table (name, description, default, example) |
+| `{{ stella.commands }}` | Helm install commands (requires `stella/repo` annotations) |
+| `{{ stella.chartInfo }}` | Composite info table combining home, sources, maintainers, kubeVersion, keywords, and annotations |
 <!-- markdownlint-enable MD013 -->
 
 ## 💫 Contributing to `stella`
