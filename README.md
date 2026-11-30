@@ -10,17 +10,22 @@
 [![license](https://img.shields.io/github/license/very-doge-wow/stella)](https://github.com/very-doge-wow/stella?tab=MIT-1-ov-file#readme)
 [![docker pulls](https://img.shields.io/docker/pulls/suchdogewow/stella.svg)](https://hub.docker.com/r/suchdogewow/stella)
 
-`stella` is a free tool to automatically generate [helm](https://helm.sh/) chart documentation.
-It reads metadata from `Chart.yaml` (name, version, maintainers, sources, annotations, keywords, icon, etc.),
-`values.yaml`, and the chart's templates, then produces Markdown or HTML output.
+`stella` is a free tool to automatically generate [helm](https://helm.sh/) chart
+documentation. It reads metadata from `Chart.yaml` (name, version, maintainers,
+sources, annotations, keywords, icon, etc.), `values.yaml`, and the chart's
+templates, then produces Markdown or HTML output.
 Custom output templates are supported.
 
 ## How it works
 
-1. `stella` reads `Chart.yaml`, `values.yaml`, and all `.yaml` files under `templates/`.
-2. Values documented with `# -- stella` docstrings are extracted along with their defaults and optional examples.
-3. Everything is merged into a data structure and rendered using the built-in default template or a custom one you provide.
-4. Output can be plain Markdown, simple HTML, or a full static site with a dynamic navbar and search (`--advanced-html`).
+1. `stella` reads `Chart.yaml`, `values.yaml`, and all `.yaml` files under
+   `templates/`.
+2. Values documented with `# -- stella` docstrings are extracted along with
+   their defaults and optional examples.
+3. Everything is merged into a data structure and rendered using the built-in
+   default template or a custom one you provide.
+4. Output can be plain Markdown, simple HTML, or a full static site with a
+   dynamic navbar and search (`--advanced-html`).
 
 ## Example
 
@@ -34,8 +39,8 @@ helm chart, follow these links:
 * [Simple HTML (Source)](https://github.com/very-doge-wow/stella/blob/main/EXAMPLE/prometheus.html)
 <!-- markdownlint-enable MD013 -->
 
-The `EXAMPLE/` directory contains the prometheus chart and its pre-generated output files.
-Run `make examples` to regenerate them locally.
+The `EXAMPLE/` directory contains the prometheus chart and its pre-generated
+output files. Run `make examples` to regenerate them locally.
 
 ## Usage
 
@@ -107,12 +112,14 @@ options:
 
 ### HTML output modes
 
+<!-- markdownlint-disable MD013 -->
 | Flags | Output |
 |---|---|
 | `-fh` | Minimal HTML, no styling. |
 | `-fh -css <file>` | HTML with your CSS injected, no navbar or script. |
 | `-fh -css <file> -js <file>` | HTML with navbar/content mount points, your CSS and JS injected. Use this to build a dynamic navbar or search while keeping full control over styling. |
 | `-fh -ah` | Full static site with built-in CSS, dynamic navbar, and value search. Cannot be combined with custom CSS. |
+<!-- markdownlint-enable MD013 -->
 
 ## ⎈ Adding `stella` Docstrings to your Chart
 
