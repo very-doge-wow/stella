@@ -1,7 +1,7 @@
 FROM python:3.15-alpine3.24 AS helper
 
 # renovate: datasource=pypi depName=pipenv versioning=pep440
-ENV PIP_ENV_VERSION=2026.14.4
+ENV PIP_ENV_VERSION=2026.17.4
 
 USER 0
 
